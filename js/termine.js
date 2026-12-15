@@ -33,7 +33,7 @@ termine.forEach(monatsgruppe => {
 
     item.innerHTML = `
       ${termin.datum ? `<div class="event-title">${termin.datum}</div>` : ""}
-      <p>${termin.titel}</p>
+      <p><strong>${termin.titel}</strong></p>
       ${termin.ort ? `<p style="color: gray;">${termin.ort}</p>` : ""}
     `;
 
