@@ -1,44 +1,65 @@
 
-const termine = [
-  {
-    monat: "Januar 2027",
-    items: [
-      {
-        datum: "02.01.2027",
-        titel: "Neujahrstour",
-        ort: "unbekannt"
-      },
-      {
-        datum: "Auch noch im Januar",
-        titel: "Jahreshauptversammlung",
-        ort: "Weitere Informationen werden rechtzeitig bekanntgegeben."
+fetch("termine.json")
+  .then(response => {
+    if (!response.ok) throw new Error("Termine konnten nicht geladen werden.");
+    return response.json();
+  })
+  .then(termine => {
+
+    const termineContainer = document.getElementById("termine-container");
+    termineContainer.innerHTML = "";
+
+    // Chronologisch sortieren
+    termine.sort((a, b) => new Date(a.datum) - new Date(b.datum));
+
+    // Nach Monaten gruppieren
+    const gruppen = {};
+
+    termine.forEach(termin => {
+      const datum = new Date(termin.datum + "T12:00:00");
+
+      const monat = datum.toLocaleDateString("de-DE", {
+        month: "long",
+        year: "numeric"
+      });
+
+      const monatTitel = monat.charAt(0).toUpperCase() + monat.slice(1);
+
+      if (!gruppen[monatTitel]) {
+        gruppen[monatTitel] = [];
       }
-    ]
-  }
-];
 
-const termineContainer = document.getElementById("termine-container");
+      gruppen[monatTitel].push(termin);
+    });
 
-termine.forEach(monatsgruppe => {
-  const eventBox = document.createElement("div");
-  eventBox.className = "event event-month-group";
+    // Ausgabe
+    Object.entries(gruppen).forEach(([monat, items]) => {
 
-  eventBox.innerHTML = `
-    <div class="event-month">${monatsgruppe.monat}</div>
-  `;
+      const eventBox = document.createElement("div");
+      eventBox.className = "event event-month-group";
 
-  monatsgruppe.items.forEach(termin => {
-    const item = document.createElement("div");
-    item.className = "event-item";
+      eventBox.innerHTML = `
+        <div class="event-month">${monat}</div>
+      `;
 
-    item.innerHTML = `
-      ${termin.datum ? `<div class="event-title">${termin.datum}</div>` : ""}
-      <p><strong>${termin.titel}</strong></p>
-      ${termin.ort ? `<p style="color: gray;">${termin.ort}</p>` : ""}
-    `;
+      items.forEach(termin => {
+        const item = document.createElement("div");
+        item.className = "event-item";
 
-    eventBox.appendChild(item);
-  });
+        const datum = new Date(termin.datum + "T12:00:00");
+        const datumText = datum.toLocaleDateString("de-DE");
 
-  termineContainer.appendChild(eventBox);
-});
+        item.innerHTML = `
+          <div class="event-title">${datumText}</div>
+          <p><strong>${termin.titel}</strong></p>
+          ${termin.ort ? `<p style="color: gray;">${termin.ort}</p>` : ""}
+        `;
+
+        eventBox.appendChild(item);
+      });
+
+      termineContainer.appendChild(eventBox);
+    });
+
+  })
+  .catch(error => console.error(error));
