@@ -20,6 +20,7 @@
   position: absolute;
   top: 0;
   right: 0;
+  font-size: 1.1rem;
   min-width: 140px;
   height: 36px;
   background: linear-gradient(135deg, var(--green), var(--green-light));
@@ -35,6 +36,7 @@
 
 .event-title {
   color: var(--green);
+  font-size: 1rem;
   font-weight: 800;
   margin-bottom: 4px;
 }
