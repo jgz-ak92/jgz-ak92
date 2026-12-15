@@ -1,5 +1,5 @@
 
-fetch("./termine.json")
+fetch("./js/termine.json")
   .then(response => {
     if (!response.ok) throw new Error("Termine konnten nicht geladen werden.");
     return response.json();
