@@ -1,4 +1,4 @@
-
+console.log("TERMINE.JS WURDE GELADEN")
 document.addEventListener("DOMContentLoaded", () => {
 
   const termineContainer = document.getElementById("termine-container");
