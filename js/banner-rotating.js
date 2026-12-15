@@ -1,6 +1,6 @@
 function loadRotatingBanner() {
 
-  fetch("banner.json")
+  fetch("./js/banner.json")
     .then(response => {
       if (!response.ok) throw new Error("Banner konnten nicht geladen werden.");
       return response.json();
