@@ -74,7 +74,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
           const datum = new Date(termin.datum + "T12:00:00");
 
-          const datumText = datum.toLocaleDateString("de-DE");
+          const datumText = datum.toLocaleDateString("de-DE", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric"
+          });
 
           item.innerHTML = `
             <div class="event-title">${termin.anzeige || datumText}</div>
