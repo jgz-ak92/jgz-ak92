@@ -50,7 +50,7 @@ fetch("termine.json")
         const datumText = datum.toLocaleDateString("de-DE");
 
         item.innerHTML = `
-          <div class="event-title">${datumText}</div>
+          <div class="event-title">${termin.anzeige || datumText}</div>
           <p><strong>${termin.titel}</strong></p>
           ${termin.ort ? `<p style="color: gray;">${termin.ort}</p>` : ""}
         `;
