@@ -10,35 +10,22 @@ const termine = [
     ]
   }, */
   {
-    monat: "September 2026",
+    monat: "Januar 2027",
     items: [
       {
-        datum: "26.09.2026",
-        titel: "Zugversammlung",
-        ort: "Vereinsheim DJK Germania Hoisten"
+        datum: "02.01.2027",
+        titel: "Neujahrstour",
+        ort: "unbekannt"
       }
-    ]
-  },
-  {
-    monat: "Oktober 2026",
-    items: [
+    ],
+   [
       {
-        datum: "10.10.2026 / 11.10.2026",
-        titel: "Spätkirmes in Hoisten",
+        titel: "Jahreshauptversammlung",
         ort: "Weitere Informationen werden rechtzeitig bekanntgegeben."
       }
     ]
-  },
-  {
-    monat: "Dezember 2026",
-    items: [
-      {
-        datum: "05.12.2026",
-        titel: "Alljährliches Kickerturnier",
-        ort: "Wachlokal des Jägerzugs"
-      }
-    ]
-  }
+   
+  }, 
 ];
 
 const termineContainer = document.getElementById("termine-container");
