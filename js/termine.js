@@ -9,7 +9,7 @@ const termine = [
         ort: "unbekannt"
       },
       {
-        datum: "",
+        datum: "Auch noch im Januar",
         titel: "Jahreshauptversammlung",
         ort: "Weitere Informationen werden rechtzeitig bekanntgegeben."
       }
