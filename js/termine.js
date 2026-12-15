@@ -1,65 +1,104 @@
 
-fetch("./js/termine.json")
-  .then(response => {
-    if (!response.ok) throw new Error("Termine konnten nicht geladen werden.");
-    return response.json();
-  })
-  .then(termine => {
+document.addEventListener("DOMContentLoaded", () => {
 
-    const termineContainer = document.getElementById("termine-container");
-    termineContainer.innerHTML = "";
+  const termineContainer = document.getElementById("termine-container");
 
-    // Chronologisch sortieren
-    termine.sort((a, b) => new Date(a.datum) - new Date(b.datum));
+  if (!termineContainer) {
+    console.error("Element termine-container nicht gefunden!");
+    return;
+  }
 
-    // Nach Monaten gruppieren
-    const gruppen = {};
-
-    termine.forEach(termin => {
-      const datum = new Date(termin.datum + "T12:00:00");
-
-      const monat = datum.toLocaleDateString("de-DE", {
-        month: "long",
-        year: "numeric"
-      });
-
-      const monatTitel = monat.charAt(0).toUpperCase() + monat.slice(1);
-
-      if (!gruppen[monatTitel]) {
-        gruppen[monatTitel] = [];
+  fetch("./js/termine.json")
+    .then(response => {
+      if (!response.ok) {
+        throw new Error("termine.json konnte nicht geladen werden: " + response.status);
       }
 
-      gruppen[monatTitel].push(termin);
-    });
+      return response.json();
+    })
 
-    // Ausgabe
-    Object.entries(gruppen).forEach(([monat, items]) => {
+    .then(termine => {
 
-      const eventBox = document.createElement("div");
-      eventBox.className = "event event-month-group";
+      console.log("Geladene Termine:", termine);
 
-      eventBox.innerHTML = `
-        <div class="event-month">${monat}</div>
-      `;
+      // Heutiges Datum ermitteln (lokale Zeitzone)
+      const heute = new Date();
+      heute.setHours(0, 0, 0, 0);
 
-      items.forEach(termin => {
-        const item = document.createElement("div");
-        item.className = "event-item";
-
-        const datum = new Date(termin.datum + "T12:00:00");
-        const datumText = datum.toLocaleDateString("de-DE");
-
-        item.innerHTML = `
-          <div class="event-title">${termin.anzeige || datumText}</div>
-          <p><strong>${termin.titel}</strong></p>
-          ${termin.ort ? `<p style="color: gray;">${termin.ort}</p>` : ""}
-        `;
-
-        eventBox.appendChild(item);
+      // Vergangene Termine ausblenden
+      termine = termine.filter(termin => {
+        const datum = new Date(termin.datum + "T00:00:00");
+        return datum >= heute;
       });
 
-      termineContainer.appendChild(eventBox);
+      // Chronologisch sortieren
+      termine.sort((a, b) => a.datum.localeCompare(b.datum));
+
+      // Nach Monaten gruppieren
+      const gruppen = {};
+
+      termine.forEach(termin => {
+
+        const datum = new Date(termin.datum + "T12:00:00");
+
+        const monat = datum.toLocaleDateString("de-DE", {
+          month: "long",
+          year: "numeric"
+        });
+
+        const monatTitel = monat.charAt(0).toUpperCase() + monat.slice(1);
+
+        if (!gruppen[monatTitel]) {
+          gruppen[monatTitel] = [];
+        }
+
+        gruppen[monatTitel].push(termin);
+      });
+
+      // Ausgabe
+      termineContainer.innerHTML = "";
+
+      Object.entries(gruppen).forEach(([monat, items]) => {
+
+        const eventBox = document.createElement("div");
+        eventBox.className = "event event-month-group";
+
+        eventBox.innerHTML = `
+          <div class="event-month">${monat}</div>
+        `;
+
+        items.forEach(termin => {
+
+          const item = document.createElement("div");
+          item.className = "event-item";
+
+          const datum = new Date(termin.datum + "T12:00:00");
+
+          const datumText = datum.toLocaleDateString("de-DE");
+
+          item.innerHTML = `
+            <div class="event-title">${termin.anzeige || datumText}</div>
+            <p><strong>${termin.titel}</strong></p>
+            ${termin.ort ? `<p style="color: gray;">${termin.ort}</p>` : ""}
+          `;
+
+          eventBox.appendChild(item);
+        });
+
+        termineContainer.appendChild(eventBox);
+
+      });
+
+      // Hinweis, wenn keine Termine vorhanden sind
+      if (termine.length === 0) {
+        termineContainer.innerHTML = "<p>Zurzeit sind keine kommenden Termine eingetragen.</p>";
+      }
+
+    })
+
+    .catch(error => {
+      console.error("Fehler beim Laden der Termine:", error);
+      termineContainer.innerHTML = "<p>Termine konnten nicht geladen werden.</p>";
     });
 
-  })
-  .catch(error => console.error(error));
+});
