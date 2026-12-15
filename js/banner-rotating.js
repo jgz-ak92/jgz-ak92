@@ -60,3 +60,4 @@ function loadRotatingBanner() {
 }
 
 document.addEventListener("DOMContentLoaded", loadRotatingBanner);
+
