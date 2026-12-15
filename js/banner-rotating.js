@@ -1,41 +1,62 @@
 function loadRotatingBanner() {
 
-  const messages = [
-    "Schützenfest 2026<br>☀️ Brutal heiß, aber es war trotzdem wieder schön ☀️",
-    "BREAKING NEWS!!! Sieger des Kickerturniers: <br>Stefan Kauffmann ⚽ Herzlichen Glückwunsch ⚽",
-  ];
- 
-  
-  let index = 0;
+  fetch("banner.json")
+    .then(response => {
+      if (!response.ok) throw new Error("Banner konnten nicht geladen werden.");
+      return response.json();
+    })
+    .then(messages => {
 
-  const banner = document.createElement("div");
-  banner.className = "banner";
+      if (!messages.length) return;
 
-  const textSpan = document.createElement("span");
-  textSpan.className = "banner-slide-text";
+      let index = 0;
 
-  banner.appendChild(textSpan);
-  document.body.prepend(banner);
+      const banner = document.createElement("div");
+      banner.className = "banner";
 
-  function showMessage() {
-    textSpan.classList.remove("slide-in");
-    textSpan.classList.add("slide-out");
+      const textSpan = document.createElement("span");
+      textSpan.className = "banner-slide-text";
 
-    setTimeout(() => {
-      textSpan.innerHTML = messages[index];
-      textSpan.classList.remove("slide-out");
+      banner.appendChild(textSpan);
+      document.body.prepend(banner);
 
-      // Animation sicher neu starten
-      void textSpan.offsetWidth;
+      function showMessage() {
+
+        textSpan.classList.remove("slide-in");
+        textSpan.classList.add("slide-out");
+
+        setTimeout(() => {
+
+          textSpan.innerHTML = `
+            ${messages[index].text}<br>
+            ${messages[index].zusatz || ""}
+          `;
+
+          textSpan.classList.remove("slide-out");
+
+          void textSpan.offsetWidth;
+
+          textSpan.classList.add("slide-in");
+
+          index = (index + 1) % messages.length;
+
+        }, 300);
+      }
+
+      // Erste Meldung direkt anzeigen
+      textSpan.innerHTML = `
+        ${messages[index].text}<br>
+        ${messages[index].zusatz || ""}
+      `;
 
       textSpan.classList.add("slide-in");
 
       index = (index + 1) % messages.length;
-    }, 300);
-  }
 
-  showMessage();
-  setInterval(showMessage, 5000);
+      setInterval(showMessage, 5000);
+
+    })
+    .catch(error => console.error(error));
 }
 
 document.addEventListener("DOMContentLoaded", loadRotatingBanner);
